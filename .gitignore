@@ -44,3 +44,9 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Modulo PayPal (moduli/paypal): credenziali Google, token, fogli e log prodotti restano locali
+moduli/paypal/credentials.json
+moduli/paypal/token*.json
+moduli/paypal/*.xlsx
+moduli/paypal/*.log
