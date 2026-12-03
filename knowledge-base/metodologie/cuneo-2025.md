@@ -2,9 +2,9 @@
 
 ## Metodologia
 
-Dal 2025 il beneficio sul cuneo fiscale per i lavoratori dipendenti si articola in due misure alternative, scelte in base al reddito complessivo. Per i redditi fino a 20.000 EUR spetta una somma che non concorre alla formazione del reddito, cioe' un importo netto che si aggiunge alla retribuzione senza essere tassato, calcolato come percentuale del reddito di lavoro dipendente. Per i redditi oltre 20.000 EUR spetta invece un'ulteriore detrazione dall'imposta lorda, piena entro una soglia e poi calante fino ad azzerarsi.
+Dal 2025 il beneficio sul cuneo fiscale per i lavoratori dipendenti si articola in due misure alternative, scelte in base al reddito complessivo. Per i redditi fino a 20.000 EUR spetta una somma che non concorre alla formazione del reddito, cioè un importo netto che si aggiunge alla retribuzione senza essere tassato, calcolato come percentuale del reddito di lavoro dipendente. Per i redditi oltre 20.000 EUR spetta invece un'ulteriore detrazione dall'imposta lorda, piena entro una soglia e poi calante fino ad azzerarsi.
 
-La distinzione e' sostanziale nel calcolo del netto: la somma e' denaro non tassato che si somma al netto, mentre la detrazione riduce l'imposta. Per questo il motore ne distingue il tipo.
+La distinzione è sostanziale nel calcolo del netto: la somma è denaro non tassato che si somma al netto, mentre la detrazione riduce l'imposta. Per questo il motore ne distingue il tipo.
 
 ## Valori vigenti
 
@@ -30,4 +30,4 @@ Legge 30 dicembre 2024, n. 207 (legge di bilancio 2025), art. 1 comma 4 per la s
 
 ## Implementazione e semplificazioni
 
-Il calcolo e' in `src/engine/cuneo.ts` (`calcolaCuneo`). Per il lavoratore dipendente puro il reddito complessivo e il reddito di lavoro sono approssimati con l'imponibile fiscale; l'orchestratore `src/engine/lordo-netto.ts` applica la somma al netto e la detrazione all'imposta. Valori e citazione in `params/2025.ts`, blocco `cuneo`. Test in `test/engine/cuneo.test.ts`.
+Il calcolo è in `src/engine/cuneo.ts` (`calcolaCuneo`). Per il lavoratore dipendente puro il reddito complessivo e il reddito di lavoro sono approssimati con l'imponibile fiscale; l'orchestratore `src/engine/lordo-netto.ts` applica la somma al netto e la detrazione all'imposta. Valori e citazione in `params/2025.ts`, blocco `cuneo`. Test in `test/engine/cuneo.test.ts`.
