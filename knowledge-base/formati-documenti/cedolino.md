@@ -2,7 +2,7 @@
 
 ## A cosa serve
 
-Il cedolino e' la busta paga mensile. E' la fonte piu' ricca per ricostruire la fiscalita' reale mese per mese: riporta la retribuzione lorda, i contributi a carico del lavoratore, l'imponibile fiscale, l'IRPEF trattenuta con le detrazioni applicate, le addizionali e il netto in busta. La sua ingestione permette di riconciliare il calcolo teorico del motore con quanto effettivamente trattenuto.
+Il cedolino è la busta paga mensile. È la fonte più ricca per ricostruire la fiscalità reale mese per mese: riporta la retribuzione lorda, i contributi a carico del lavoratore, l'imponibile fiscale, l'IRPEF trattenuta con le detrazioni applicate, le addizionali e il netto in busta. La sua ingestione permette di riconciliare il calcolo teorico del motore con quanto effettivamente trattenuto.
 
 ## Campi rilevanti per il calcolo
 
@@ -24,4 +24,4 @@ Il cedolino non ha un formato standard: ogni elaboratore di paghe (il provider) 
 
 ## Stato
 
-Scheda di riferimento per gli extractor. Il provider del cedolino reale dell'utente e le etichette esatte del suo layout sono ancora da rilevare: vanno documentati qui quando si costruira' il primo estrattore, a partire da un cedolino reale anonimizzato. I dati reali restano nella cartella locale `documenti/`, mai versionati.
+Scheda di riferimento per gli extractor. Il provider del cedolino reale dell'utente e le etichette esatte del suo layout sono ancora da rilevare: vanno documentati qui quando si costruirà il primo estrattore, a partire da un cedolino reale anonimizzato. I dati reali restano nella cartella locale `documenti/`, mai versionati.

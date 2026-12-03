@@ -15,7 +15,7 @@ last-verified-commit: 1ad1282
 
 ## Livelli
 
-Strumento personale, non commerciale: non c'e' hosting ne' ambiente di produzione. Il tool gira in locale come libreria, come CLI e come UI locale. La UI non e' un servizio esposto: il server usa il solo modulo `node:http`, non ha dipendenze esterne, non fa alcun accesso di rete in uscita e ascolta esclusivamente sul loopback `127.0.0.1`.
+Strumento personale, non commerciale: non c'è hosting né ambiente di produzione. Il tool gira in locale come libreria, come CLI e come UI locale. La UI non è un servizio esposto: il server usa il solo modulo `node:http`, non ha dipendenze esterne, non fa alcun accesso di rete in uscita e ascolta esclusivamente sul loopback `127.0.0.1`.
 
 ## Comandi
 
