@@ -1,12 +1,12 @@
 ---
-generated-from-commit: 1ad1282
+generated-from-commit: 45b414c
 generated-from-branch: main
 generated-date: 2026-07-27
 covers-paths:
   - package.json
   - tsup.config.ts
   - src/ui/**
-last-verified-commit: 1ad1282
+last-verified-commit: 45b414c
 ---
 
 # Deployment
