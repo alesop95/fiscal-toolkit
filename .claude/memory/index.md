@@ -6,7 +6,7 @@
 
 ```
 Branch attivo:         main
-Commit di riferimento: 1ad1282 (Fase 1 chiusa; consolidamento UI/Prospetto da committare)
+Commit di riferimento: 45b414c (Fase 1 chiusa; consolidamento UI/Prospetto da committare)
 Data snapshot:         2026-07-27
 ```
 
