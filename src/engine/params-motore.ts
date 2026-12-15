@@ -14,6 +14,7 @@ import { type Money, cents } from '../domain/money.js';
 import {
   type ParametriMotore,
   type RisultatoLordoNetto,
+  type VersamentiPrevidenza,
   calcolaLordoNetto,
 } from './lordo-netto.js';
 
@@ -64,6 +65,7 @@ export function toParametriMotore(p: ParamsAnno): ParametriMotore {
       aliquotaAggiuntiva: i.aliquotaAggiuntiva,
       primaFasciaAnnua: m(i.primaFasciaAnnua),
     },
+    tettoDeducibilitaPrevidenza: m(p.previdenzaComplementare.tettoDeducibilita.valore),
   };
 
   if (p.addizionali) {
@@ -88,10 +90,14 @@ export function toParametriMotore(p: ParamsAnno): ParametriMotore {
  * Calcola il lordo-netto per un dato anno d'imposta e una RAL. Lancia se l'anno non ha parametri
  * modellati.
  */
-export function calcolaLordoNettoAnno(anno: number, ral: Money): RisultatoLordoNetto {
+export function calcolaLordoNettoAnno(
+  anno: number,
+  ral: Money,
+  versamenti?: VersamentiPrevidenza,
+): RisultatoLordoNetto {
   const p = parametriAnno(anno);
   if (!p) {
     throw new Error(`Parametri non disponibili per l'anno ${anno}`);
   }
-  return calcolaLordoNetto(ral, toParametriMotore(p));
+  return calcolaLordoNetto(ral, toParametriMotore(p), versamenti);
 }

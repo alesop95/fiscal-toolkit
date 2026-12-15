@@ -2,6 +2,18 @@
 
 > Append-only, in ordine cronologico inverso (la voce piu' recente in alto). Ogni passo significativo di codice e ogni intervento manuale rilevante lascia una voce con data, file toccati, motivo e commit di riferimento.
 
+## 2026-12-15 - Previdenza complementare nel motore lordo-netto
+
+Primo pezzo della Fase 3. `calcolaLordoNetto` e `calcolaLordoNettoAnno` accettano come terzo argomento facoltativo i versamenti annui al fondo (lavoratore, datore, volontario). Il contributo del datore entra nel reddito (TUIR art. 51) e tutti i versamenti si deducono fino al tetto dell'anno, che ora passa dai parametri al motore: 5.164,57 EUR nel 2025, 5.300 EUR nel 2026. Il risultato porta `previdenza` con versato, dedotto, non dedotto, quota a carico del lavoratore e risparmio d'imposta, calcolato per differenza con lo stesso calcolo senza versamenti; il netto in busta sottrae contributo proprio e volontario. Senza versamenti il risultato è identico a prima. Prove: `test/engine/previdenza.test.ts`, quattro casi (identità senza versamenti, sotto il tetto, oltre il tetto 2026, tetto 2025). `npm run check`: verde, 106 prove in 17 file. Una misura emersa scrivendo la prova, che corregge un'attesa sbagliata: fra 32.000 e 40.000 EUR di imponibile 2026 un euro dedotto fa risparmiare circa il 57% d'imposta, perché alla seconda aliquota e alle addizionali si sommano il calo del cuneo-detrazione e della detrazione da lavoro dipendente. La metodologia di riferimento sono i fogli di calcolo di studio del proprietario, tenuti fuori dal repository e fermi a parametri superati (quattro scaglioni, tetto 5.164). Non ancora esposto nella CLI né nel prospetto. Fase 2 non è più bloccata dalla mancanza di documenti: la cartella locale ignorata ora contiene cedolini e CU reali.
+
+**Template:** nessuna
+
+## 2026-12-15 - Seconda aliquota IRPEF 2026 al 33%
+
+`params/2026.ts` dichiarava che la Legge di Bilancio 2026 non toccava gli scaglioni, ma l'art. 1 co. 3 della L. 199/2025 porta la seconda aliquota dal 35% al 33% per i redditi fra 28.000 e 50.000 EUR. Il blocco `irpef` del 2026 ora la sovrascrive con la citazione della legge modificatrice (ADR-006), e l'intestazione spiega perché la verifica precedente aveva sbagliato: il corpus locale di legal-consultant non contiene la novella, e un corpus privo di una legge non prova che la legge non modifichi nulla. La riduzione delle detrazioni oltre 200.000 EUR che sterilizza il beneficio non è modellata. Il test di schema verifica soglie invariate, aliquote 23/33/43 e fonte. Verifica: `npm run check` verde (102 test); `fiscal netto 45000 --anno 2026` dà 30.076,02 EUR, con il secondo scaglione al 33%; `npm run verify-params -- 2026` segnala correttamente come punto da controllare che il testo dello scaglione non è nel corpus. Il difetto è emerso usando il calcolatore per un'analisi retributiva privata, i cui dati restano in `_notes/` e `documenti/`.
+
+---
+
 ## 2026-12-03 - Modulo PayPal confluito da paypal-transaction-data
 
 Per decisione del proprietario del 2026-12-03 il progetto paypal-transaction-data diventa un modulo opzionale in `moduli/paypal/`, in Python, da riprendere se lo sviluppo avrà bisogno dei movimenti PayPal; il repository d'origine si elimina perché pubblicava il collegamento a un foglio con dati personali. Copiati i nove file di codice, i due requisiti e le due prove; esclusi il collegamento al foglio, il file di sistema della cartella, un appunto con un comando locale e il riepilogo di backup. README e `.env.example` riscritti; credenziali, token, fogli prodotti e log del modulo sono ignorati. Il motore in TypeScript non dipende dal modulo. Ricerca di email e identificativi lunghi sui file copiati: solo indirizzi example.com nelle prove.
