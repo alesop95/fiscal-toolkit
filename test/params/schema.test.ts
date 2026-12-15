@@ -14,8 +14,12 @@ describe('params schema', () => {
 
     const p2026 = parseParams(params2026);
     expect(p2026.anno).toBe(2026);
-    // Il 2026 riusa i valori strutturali del 2025 (Bilancio 2026 non li modifica)
-    expect(p2026.irpef.scaglioni.valore).toEqual(p2025.irpef.scaglioni.valore);
+    // Bilancio 2026 (L. 199/2025 art. 1 co. 3): seconda aliquota dal 35% al 33%, soglie invariate
+    expect(p2026.irpef.scaglioni.valore.map((s) => s.limiteSuperiore)).toEqual(
+      p2025.irpef.scaglioni.valore.map((s) => s.limiteSuperiore),
+    );
+    expect(p2026.irpef.scaglioni.valore.map((s) => s.aliquota)).toEqual([0.23, 0.33, 0.43]);
+    expect(p2026.irpef.scaglioni.fonte.urn).toContain('2025-12-30;199');
     // Eccezione: il tetto di deducibilita' della previdenza sale a 5.300 EUR dal 2026
     // (L. 199/2025 art. 1 co. 201 lett. a) n. 1, che novella il D.Lgs. 252/2005 art. 8 co. 4)
     expect(p2026.previdenzaComplementare.tettoDeducibilita.valore).toBe(530_000);

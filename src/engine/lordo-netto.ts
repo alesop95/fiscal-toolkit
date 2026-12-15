@@ -16,7 +16,7 @@
  */
 
 import type { Scaglione } from '../../params/schema.js';
-import { type Money, add, max, subtract, zero } from '../domain/money.js';
+import { type Money, add, max, min, subtract, zero } from '../domain/money.js';
 import {
   type AddizionaleComunaleParams,
   calcolaAddizionaleComunale,
@@ -36,6 +36,8 @@ export interface ParametriMotore {
   detrazioneLavoroDipendente: DetrazioneLavoroDipendenteParams;
   cuneo: CuneoParams;
   inps: InpsParams;
+  /** Tetto annuo di deducibilita' della previdenza complementare (D.Lgs. 252/2005 art. 8 co. 4). */
+  tettoDeducibilitaPrevidenza?: Money;
   /**
    * Addizionali locali, opzionali e indipendenti: la regionale e la comunale hanno fonti diverse
    * e possono essere disponibili una senza l'altra.
@@ -44,6 +46,28 @@ export interface ParametriMotore {
     regionale?: readonly Scaglione[];
     comunale?: AddizionaleComunaleParams;
   };
+}
+
+/**
+ * Versamenti annui alla previdenza complementare. Il contributo del datore e' reddito di lavoro
+ * dipendente (TUIR art. 51 co. 2 lett. h) e insieme agli altri versamenti si deduce fino al tetto;
+ * il TFR conferito non e' deducibile e non entra qui.
+ */
+export interface VersamentiPrevidenza {
+  lavoratore: Money;
+  datore: Money;
+  volontario: Money;
+}
+
+/** Effetto della previdenza complementare sul calcolo. */
+export interface RisultatoPrevidenza {
+  versatoTotale: Money;
+  dedotto: Money;
+  nonDedotto: Money;
+  /** Versamenti trattenuti dal netto del lavoratore (contributo proprio piu' volontario). */
+  aCaricoLavoratore: Money;
+  /** IRPEF netta e addizionali risparmiate rispetto allo stesso calcolo senza versamenti. */
+  risparmioImposte: Money;
 }
 
 /** Esito completo del calcolo lordo-netto, voce per voce per la trasparenza della fotografia. */
@@ -67,15 +91,56 @@ export interface RisultatoLordoNetto {
   addizionali: Money;
   nettoAnnuo: Money;
   dettaglioIrpef: ScaglioneApplicato[];
+  /** Presente solo se il calcolo ha ricevuto dei versamenti alla previdenza complementare. */
+  previdenza?: RisultatoPrevidenza;
 }
 
 /**
  * Calcola il netto annuo a partire dalla retribuzione annua lorda e dai parametri dell'anno
  * d'imposta. Restituisce anche tutte le voci intermedie per spiegare il risultato.
  */
-export function calcolaLordoNetto(ral: Money, params: ParametriMotore): RisultatoLordoNetto {
+export function calcolaLordoNetto(
+  ral: Money,
+  params: ParametriMotore,
+  versamenti?: VersamentiPrevidenza,
+): RisultatoLordoNetto {
+  if (!versamenti) {
+    return calcolaSenzaPrevidenza(ral, params, zero, zero, zero);
+  }
+  const versatoTotale = add(add(versamenti.lavoratore, versamenti.datore), versamenti.volontario);
+  const tetto = params.tettoDeducibilitaPrevidenza;
+  if (!tetto) {
+    throw new Error("Tetto di deducibilita' della previdenza non disponibile per l'anno");
+  }
+  const dedotto = min(versatoTotale, tetto);
+  const aCaricoLavoratore = add(versamenti.lavoratore, versamenti.volontario);
+  const senza = calcolaSenzaPrevidenza(ral, params, zero, zero, zero);
+  const con = calcolaSenzaPrevidenza(ral, params, versamenti.datore, dedotto, aCaricoLavoratore);
+  const risparmioImposte = subtract(
+    add(senza.irpefNetta, senza.addizionali),
+    add(con.irpefNetta, con.addizionali),
+  );
+  return {
+    ...con,
+    previdenza: {
+      versatoTotale,
+      dedotto,
+      nonDedotto: subtract(versatoTotale, dedotto),
+      aCaricoLavoratore,
+      risparmioImposte,
+    },
+  };
+}
+
+function calcolaSenzaPrevidenza(
+  ral: Money,
+  params: ParametriMotore,
+  contributoDatore: Money,
+  dedotto: Money,
+  trattenuto: Money,
+): RisultatoLordoNetto {
   const inps = calcolaInpsDipendente(ral, params.inps);
-  const imponibileIrpef = subtract(ral, inps.totale);
+  const imponibileIrpef = subtract(add(subtract(ral, inps.totale), contributoDatore), dedotto);
 
   const irpef = calcolaIrpefLorda(imponibileIrpef, params.scaglioniIrpef);
   const detrazione = calcolaDetrazioneLavoroDipendente(
@@ -102,7 +167,7 @@ export function calcolaLordoNetto(ral: Money, params: ParametriMotore): Risultat
   const addizionali = add(addizionaleRegionale, addizionaleComunale);
 
   const nettoAnnuo = add(
-    subtract(subtract(subtract(ral, inps.totale), irpefNetta), addizionali),
+    subtract(subtract(subtract(subtract(ral, inps.totale), trattenuto), irpefNetta), addizionali),
     cuneoSomma,
   );
 
