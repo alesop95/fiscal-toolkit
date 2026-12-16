@@ -54,3 +54,19 @@ describe('params schema', () => {
     expect(() => parseParams(bad)).toThrow();
   });
 });
+
+describe('extra-deducibilita prima occupazione', () => {
+  it('vale meta del tetto in entrambi gli anni, con fonte', () => {
+    expect(params2025.previdenzaComplementare.quotaExtraPrimaOccupazione?.valore).toBe(0.5);
+    expect(params2026.previdenzaComplementare.quotaExtraPrimaOccupazione?.fonte.urn).toContain(
+      '2025-12-30;199',
+    );
+  });
+});
+
+describe('premio di risultato', () => {
+  it('5% entro 3.000 nel 2025, 1% entro 5.000 nel 2026', () => {
+    expect(params2025.premioRisultato?.valore).toEqual({ aliquota: 0.05, limite: 300_000 });
+    expect(params2026.premioRisultato?.valore).toEqual({ aliquota: 0.01, limite: 500_000 });
+  });
+});

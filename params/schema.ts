@@ -121,8 +121,14 @@ export const paramsAnnoSchema = z.object({
   }),
   cuneo: cited(cuneoSchema),
   inps: cited(inpsSchema),
+  /** Imposta sostitutiva sui premi di risultato (L. 208/2015 art. 1 co. 182) e suo limite annuo. */
+  premioRisultato: cited(
+    z.object({ aliquota: aliquotaSchema, limite: moneyCentsSchema }),
+  ).optional(),
   previdenzaComplementare: z.object({
     tettoDeducibilita: cited(moneyCentsSchema),
+    /** Frazione del tetto deducibile in più dai lavoratori di prima occupazione (art. 8 co. 6). */
+    quotaExtraPrimaOccupazione: cited(aliquotaSchema).optional(),
   }),
   // Addizionali locali: opzionali, perche' dipendono dalla residenza e le due componenti possono
   // arrivare in momenti diversi (la regionale e la comunale hanno fonti distinte). Ogni blocco

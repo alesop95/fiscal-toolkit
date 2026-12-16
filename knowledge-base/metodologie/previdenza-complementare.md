@@ -18,6 +18,10 @@ I contributi versati nell'interesse di familiari fiscalmente a carico danno diri
 
 I lavoratori di prima occupazione successiva all'entrata in vigore del decreto possono, nei venti anni successivi al quinto anno di partecipazione, dedurre contributi eccedenti il tetto annuo, entro l'ammontare complessivo dei contributi deducibili e non versati nei primi cinque anni e comunque non oltre la metà del tetto annuo (art. 8 comma 6, nella formulazione sostituita dalla Legge di Bilancio 2026).
 
+La nuova formulazione si applica dal 1° luglio 2026 (L. 199/2025 art. 1 comma 202). Ne seguono due grandezze da tracciare per ogni anno dei primi cinque, cioè il tetto dell'anno e i contributi deducibili versati, e una finestra di venti anni che comincia con il sesto anno di partecipazione. Il motore le calcola in `src/engine/extra-deducibilita.ts`: `pianoExtraDeducibilita` restituisce la finestra e il margine recuperabile in due letture, anno per anno e prudente, che differiscono quando in un anno si è versato oltre il tetto; `deduzioneAnnoConExtra` dice quanto dell'eccedenza di un anno nella finestra si deduce in più, entro la metà del tetto e il margine residuo.
+
+I contributi versati al fondo in sostituzione del premio di risultato seguono una via a parte: non formano reddito di lavoro dipendente, non pagano l'imposta sostitutiva, non concorrono al tetto dei commi 4 e 6 e non sono tassati neppure alla prestazione (L. 208/2015 art. 1 comma 184-bis). Il confronto fra premio in contanti e premio al fondo sta in `src/engine/premio-risultato.ts`, con aliquota sostitutiva e limite per anno nei parametri (`premioRisultato`).
+
 ## Fonte
 
 Decreto legislativo 5 dicembre 2005, n. 252, art. 8 comma 4 (urn:nir:stato:decreto.legislativo:2005-12-05;252): i contributi versati dal lavoratore e dal datore di lavoro o committente, sia volontari sia dovuti in base a contratti o accordi collettivi anche aziendali, sono deducibili ai sensi dell'art. 10 del TUIR dal reddito complessivo per un importo non superiore a 5.164,57 EUR, e ai fini del computo del limite si tiene conto anche delle quote accantonate dal datore ai fondi di previdenza dell'art. 105 comma 1 del TUIR.

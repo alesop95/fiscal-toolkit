@@ -79,6 +79,14 @@ export const params2025: ParamsAnno = {
       nota: 'Aliquota base 9,19% e prima fascia annua sono valori amministrativi INPS: da verificare con la circolare annuale',
     },
   },
+  premioRisultato: {
+    valore: { aliquota: 0.05, limite: 300_000 },
+    fonte: {
+      urn: 'urn:nir:stato:legge:2024-12-30;207',
+      articolo: 'art. 1 co. 385',
+      nota: 'Aliquota ridotta al 5% per il 2025-2027; limite di 3.000 EUR della L. 208/2015 art. 1 co. 182. Il versamento al fondo pensione in sostituzione e regolato dal co. 184-bis della L. 208/2015',
+    },
+  },
   previdenzaComplementare: {
     tettoDeducibilita: {
       valore: 516_457,
@@ -86,6 +94,14 @@ export const params2025: ParamsAnno = {
         urn: 'urn:nir:stato:decreto.legislativo:2005-12-05;252',
         articolo: 'art. 8 co. 4',
         nota: 'Deduzione dal reddito complessivo fino a 5.164,57 EUR',
+      },
+    },
+    quotaExtraPrimaOccupazione: {
+      valore: 0.5,
+      fonte: {
+        urn: 'urn:nir:stato:decreto.legislativo:2005-12-05;252',
+        articolo: 'art. 8 co. 6',
+        nota: 'Testo originario: nei venti anni successivi al quinto anno di partecipazione, deduzione oltre il tetto fino a 25.822,85 EUR meno i contributi versati nei primi cinque anni, al massimo 2.582,29 EUR all anno, cioe meta del tetto di 5.164,57',
       },
     },
   },
