@@ -40,6 +40,14 @@ export const params2026: ParamsAnno = {
       },
     },
   },
+  premioRisultato: {
+    valore: { aliquota: 0.01, limite: 500_000 },
+    fonte: {
+      urn: 'urn:nir:stato:legge:2025-12-30;199',
+      articolo: 'art. 1 co. 9',
+      nota: 'Premi erogati nel 2026 e 2027: aliquota all 1% entro 5.000 EUR',
+    },
+  },
   previdenzaComplementare: {
     tettoDeducibilita: {
       valore: 530_000,
@@ -47,6 +55,15 @@ export const params2026: ParamsAnno = {
         urn: 'urn:nir:stato:legge:2025-12-30;199',
         articolo: 'art. 1 co. 201 lett. a) n. 1',
         nota: 'Innalza a 5.300 EUR, dal periodo d imposta 2026, il tetto dell art. 8 co. 4 del D.Lgs. 252/2005. Il tetto e unico e cumulativo: lo saturano i contributi del lavoratore, quelli del datore e i versamenti volontari aggiuntivi',
+      },
+    },
+    quotaExtraPrimaOccupazione: {
+      valore: 0.5,
+      fonte: {
+        urn: 'urn:nir:stato:legge:2025-12-30;199',
+        articolo:
+          'art. 1 co. 201 (riscrive l art. 8 co. 6 del D.Lgs. 252/2005), decorrenza 1 luglio 2026 per il co. 202',
+        nota: 'Oltre il tetto, fino ai contributi deducibili nei primi cinque anni ma non versati, e per non piu della meta del tetto annuo: 2.650 EUR con il tetto di 5.300',
       },
     },
   },
