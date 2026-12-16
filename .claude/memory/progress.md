@@ -2,6 +2,12 @@
 
 > Append-only, in ordine cronologico inverso (la voce piu' recente in alto). Ogni passo significativo di codice e ogni intervento manuale rilevante lascia una voce con data, file toccati, motivo e commit di riferimento.
 
+## 2026-12-16 - Allineamento al template b50cbe8
+
+Passata di `allinea-dal-template.py` contro la testa del template (letta dal commit, non dall'albero di lavoro del template, dove un'altra sessione ha lavoro aperto): 62 file aggiornati da versioni storiche intatte, 10 nuovi, 3 fusi a tre vie, 1 rimosso perché tolto dal template. Fra i nuovi: il presidio dei segreti nel pre-commit, `presidio-segreti.py`, `riscrittura-storia.py`, il pacchetto documento-stampa e le correzioni di fix-typography che leggono soltanto i file visibili a git. Due conflitti comuni a tutti i progetti risolti e registrati con `--risolto`: `allinea-tutti.ps1` portato alla testa (la copia locale differiva solo per un esempio di prova riscritto dalla sanatura della storia e non leggeva le radici dal file della macchina), e `AGENTS.md` rigenerato con `codex-parita.py`. Dopo la passata: zero conflitti; resta da fare il gate dei pacchetti, perché il censimento segnala scelte mai registrate.
+
+**Template:** nessuna
+
 ## 2026-12-15 sera - Extra-deducibilità di prima occupazione e premio di risultato
 
 Due motori nuovi, puri e con prove scritte prima. `src/engine/extra-deducibilita.ts` modella il D.Lgs. 252/2005 art. 8 co. 6 nel testo riscritto dalla L. 199/2025 art. 1 co. 201 (in vigore dal 1° luglio 2026): finestra dei venti anni dopo il quinto di partecipazione, plafond dai tetti non usati nei primi cinque anni in due letture (per anno, che ignora l'eccedenza, e prudente, che la sottrae come la formula originaria), extra annuo fino a metà del tetto, e la deduzione di un anno con il plafond che si consuma. `src/engine/premio-risultato.ts` confronta il premio di risultato in contanti (INPS del lavoratore, imposta sostitutiva entro il limite, eccedenza all'aliquota marginale) con il versamento al fondo del co. 184-bis della L. 208/2015, che non è tassato e non conta nel tetto. Parametri citati nuovi: `previdenzaComplementare.quotaExtraPrimaOccupazione` (0,5 nel 2025 e nel 2026) e `premioRisultato` (5% entro 3.000 € nel 2025 per la L. 207/2024 co. 385, 1% entro 5.000 € nel 2026 e 2027 per la L. 199/2025 co. 9), tutti letti sul corpus di legal-consultant aggiornato. Applicazione al caso personale nel livello privato (`_notes/caso-personale/`, ignorato). `npm run check` verde, 117 prove in 19 file.
