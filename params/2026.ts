@@ -48,6 +48,14 @@ export const params2026: ParamsAnno = {
       nota: 'Premi erogati nel 2026 e 2027: aliquota all 1% entro 5.000 EUR',
     },
   },
+  incrementiContrattuali: {
+    valore: { aliquota: 0.05, sogliaRedditoAnnoPrecedente: 3_300_000, annoVigenza: 2026 },
+    fonte: {
+      urn: 'urn:nir:stato:legge:2025-12-30;199',
+      articolo: 'art. 1 co. 7',
+      nota: 'Incrementi retributivi del 2026 da rinnovi sottoscritti dal 1 gennaio 2024 al 31 dicembre 2026: imposta sostitutiva del 5% di IRPEF e addizionali, salva rinuncia scritta, per i dipendenti privati con reddito di lavoro dipendente 2025 non superiore a 33.000 EUR',
+    },
+  },
   previdenzaComplementare: {
     tettoDeducibilita: {
       valore: 530_000,

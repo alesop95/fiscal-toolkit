@@ -1,0 +1,43 @@
+{
+  "schema": "project-handoff-1",
+  "tipo": "consegna",
+  "id": "81352c633aaf43eca1069d2d09dc2bae",
+  "creato_utc": "2026-12-18T15:52:35.511875+00:00",
+  "titolo": "Estensioni del motore di calcolo richieste dal proprietario",
+  "sintesi": "Il proprietario ha deciso che il motore di calcolo di questo progetto va potenziato fino a superare i calcolatori della community, e che gli altri progetti lo usano richiamandolo. Un foglio di calcolo privato in un altro progetto ha già prototipato premio di risultato, fringe benefit, costo aziendale, contributo di solidarietà, TFR al fondo, tassazione della prestazione e valore del plafond di extra-deducibilità consumato nei primi cinque anni; replica il motore e coincide con la CLI a RAL 36.600, 45.000 e 48.000. La ricognizione delle fonti della community (stipendio.top, fogli e simulatori da r/ItaliaPersonalFinance e r/techcompenso, risoluzione AdE 25/E 2025) sta nella nota privata indicata, con le estensioni in ordine di valore. Nuovo nell'indice normativo e da leggere prima di toccare i parametri: il testo unico delle imposte sui redditi D.Lgs. 117/2026, che rinumera il TUIR, e la L. 174/2026 di conversione del D.L. 144/2026, che cita il D.Lgs. 252/2005.",
+  "origine": {
+    "branch": "main",
+    "commit": "93de831914966566c0258bb3af208b26d309d2f2"
+  },
+  "file": [
+    {
+      "percorso": "params/2026.ts",
+      "sha256": "cf6e58c150e264be5ce12f16bd7a2834af406e59acb7cd6b1f829f11ab226b62"
+    },
+    {
+      "percorso": "src/engine/lordo-netto.ts",
+      "sha256": "49c4c46c11f119a30e6d598a45bbf996ac2f8bc08b64be910d6516a0da648e7d"
+    },
+    {
+      "percorso": "src/engine/extra-deducibilita.ts",
+      "sha256": "13f803f1a7854a9063bd4b585d622de5433997f5464a4a53bca004d89ed5f862"
+    },
+    {
+      "percorso": ".claude/context/roadmap.md",
+      "sha256": "aeba1bc27e9024d15e8aa285620575425c862551d36f1b5bc226f31ef9dd07b7"
+    },
+    {
+      "percorso": "_notes/community-strumenti-2026-12-18.md",
+      "sha256": "0404c6a0812dbab1fe1bc4fb959f23ebd7dd69540d6624d40ce8c628727982e0"
+    }
+  ],
+  "prossimi_passi": [
+    "Leggere la nota privata della ricognizione e la sua sezione sulle estensioni",
+    "Leggere D.Lgs. 117/2026 (decorrenza e nuova numerazione) e L. 174/2026 prima di modificare i parametri",
+    "Portare nel motore premio di risultato, fringe benefit e welfare, con prove su casi noti",
+    "Aggiungere il costo aziendale con aliquote datoriali per settore e dimensione al posto della stima",
+    "Coprire le RAL alte: massimale contributivo, riduzione delle detrazioni oltre 75.000, recupero del beneficio oltre 200.000",
+    "Netto mese per mese con conguaglio; poi l'ottimizzatore del fondo della fase 3",
+    "Banco di prova contro stipendio.top e i fogli della community sulla curva 20.000-200.000, senza copiare codice GPL (ADR-005)"
+  ]
+}
