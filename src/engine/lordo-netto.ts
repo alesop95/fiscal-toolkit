@@ -16,7 +16,7 @@
  */
 
 import type { Scaglione } from '../../params/schema.js';
-import { type Money, add, max, min, subtract, zero } from '../domain/money.js';
+import { type Money, add, applyRate, max, min, subtract, zero } from '../domain/money.js';
 import {
   type AddizionaleComunaleParams,
   calcolaAddizionaleComunale,
@@ -27,6 +27,12 @@ import {
   type DetrazioneLavoroDipendenteParams,
   calcolaDetrazioneLavoroDipendente,
 } from './detrazioni.js';
+import {
+  type IncrementiContrattualiParams,
+  type InputIncrementiContrattuali,
+  type RisultatoIncrementiContrattuali,
+  calcolaIncrementiContrattuali,
+} from './incrementi-contrattuali.js';
 import { type InpsParams, type RisultatoInps, calcolaInpsDipendente } from './inps.js';
 import { type ScaglioneApplicato, calcolaIrpefLorda } from './irpef.js';
 
@@ -38,6 +44,8 @@ export interface ParametriMotore {
   inps: InpsParams;
   /** Tetto annuo di deducibilita' della previdenza complementare (D.Lgs. 252/2005 art. 8 co. 4). */
   tettoDeducibilitaPrevidenza?: Money;
+  /** Imposta sostitutiva sugli incrementi contrattuali; assente negli anni senza la misura. */
+  incrementiContrattuali?: IncrementiContrattualiParams;
   /**
    * Addizionali locali, opzionali e indipendenti: la regionale e la comunale hanno fonti diverse
    * e possono essere disponibili una senza l'altra.
@@ -93,6 +101,8 @@ export interface RisultatoLordoNetto {
   dettaglioIrpef: ScaglioneApplicato[];
   /** Presente solo se il calcolo ha ricevuto dei versamenti alla previdenza complementare. */
   previdenza?: RisultatoPrevidenza;
+  /** Presente solo se il calcolo ha ricevuto degli incrementi contrattuali agevolabili. */
+  incrementiContrattuali?: RisultatoIncrementiContrattuali;
 }
 
 /**
@@ -103,9 +113,36 @@ export function calcolaLordoNetto(
   ral: Money,
   params: ParametriMotore,
   versamenti?: VersamentiPrevidenza,
+  incrementi?: InputIncrementiContrattuali,
+): RisultatoLordoNetto {
+  if (incrementi && incrementi.importo > ral) {
+    throw new RangeError('Gli incrementi contrattuali non possono superare la RAL');
+  }
+  // Quota INPS degli incrementi: proporzionale al loro peso sulla RAL (ipotesi interpretativa).
+  const inc = incrementi
+    ? calcolaIncrementiContrattuali(
+        {
+          ...incrementi,
+          quotaInps: applyRate(
+            calcolaInpsDipendente(ral, params.inps).totale,
+            ral === 0 ? 0 : incrementi.importo / ral,
+          ),
+        },
+        params.incrementiContrattuali,
+      )
+    : undefined;
+  const base = calcolaConPrevidenza(ral, params, versamenti, inc);
+  return inc ? { ...base, incrementiContrattuali: inc } : base;
+}
+
+function calcolaConPrevidenza(
+  ral: Money,
+  params: ParametriMotore,
+  versamenti: VersamentiPrevidenza | undefined,
+  inc: RisultatoIncrementiContrattuali | undefined,
 ): RisultatoLordoNetto {
   if (!versamenti) {
-    return calcolaSenzaPrevidenza(ral, params, zero, zero, zero);
+    return calcolaSenzaPrevidenza(ral, params, zero, zero, zero, inc);
   }
   const versatoTotale = add(add(versamenti.lavoratore, versamenti.datore), versamenti.volontario);
   const tetto = params.tettoDeducibilitaPrevidenza;
@@ -114,8 +151,15 @@ export function calcolaLordoNetto(
   }
   const dedotto = min(versatoTotale, tetto);
   const aCaricoLavoratore = add(versamenti.lavoratore, versamenti.volontario);
-  const senza = calcolaSenzaPrevidenza(ral, params, zero, zero, zero);
-  const con = calcolaSenzaPrevidenza(ral, params, versamenti.datore, dedotto, aCaricoLavoratore);
+  const senza = calcolaSenzaPrevidenza(ral, params, zero, zero, zero, inc);
+  const con = calcolaSenzaPrevidenza(
+    ral,
+    params,
+    versamenti.datore,
+    dedotto,
+    aCaricoLavoratore,
+    inc,
+  );
   const risparmioImposte = subtract(
     add(senza.irpefNetta, senza.addizionali),
     add(con.irpefNetta, con.addizionali),
@@ -138,9 +182,17 @@ function calcolaSenzaPrevidenza(
   contributoDatore: Money,
   dedotto: Money,
   trattenuto: Money,
+  inc?: RisultatoIncrementiContrattuali,
 ): RisultatoLordoNetto {
   const inps = calcolaInpsDipendente(ral, params.inps);
-  const imponibileIrpef = subtract(add(subtract(ral, inps.totale), contributoDatore), dedotto);
+  const agevolato = inc?.agevolato ?? zero;
+  const impostaSostitutiva = inc?.impostaSostitutiva ?? zero;
+  // Gli incrementi agevolati, al netto della loro quota INPS, escono da imponibile IRPEF e base
+  // delle addizionali. La base ordinaria non scende sotto zero.
+  const imponibileIrpef = max(
+    zero,
+    subtract(subtract(add(subtract(ral, inps.totale), contributoDatore), dedotto), agevolato),
+  );
 
   const irpef = calcolaIrpefLorda(imponibileIrpef, params.scaglioniIrpef);
   const detrazione = calcolaDetrazioneLavoroDipendente(
@@ -149,7 +201,9 @@ function calcolaSenzaPrevidenza(
   );
 
   // Per il lavoratore dipendente puro reddito complessivo e reddito di lavoro coincidono con
-  // l'imponibile fiscale.
+  // l'imponibile fiscale ordinario. Questione aperta: se il reddito sotto imposta sostitutiva
+  // concorra alle soglie del cuneo (L. 207/2024) e dell'art. 13 TUIR non è stabilito nel corpus;
+  // il motore oggi lo esclude, usando la sola base ordinaria.
   const cuneo = calcolaCuneo(imponibileIrpef, imponibileIrpef, params.cuneo);
   const cuneoDetrazione = cuneo.tipo === 'detrazione' ? cuneo.importo : zero;
   const cuneoSomma = cuneo.tipo === 'somma' ? cuneo.importo : zero;
@@ -167,7 +221,10 @@ function calcolaSenzaPrevidenza(
   const addizionali = add(addizionaleRegionale, addizionaleComunale);
 
   const nettoAnnuo = add(
-    subtract(subtract(subtract(subtract(ral, inps.totale), trattenuto), irpefNetta), addizionali),
+    subtract(
+      subtract(subtract(subtract(subtract(ral, inps.totale), trattenuto), irpefNetta), addizionali),
+      impostaSostitutiva,
+    ),
     cuneoSomma,
   );
 

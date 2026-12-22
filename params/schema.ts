@@ -125,6 +125,17 @@ export const paramsAnnoSchema = z.object({
   premioRisultato: cited(
     z.object({ aliquota: aliquotaSchema, limite: moneyCentsSchema }),
   ).optional(),
+  /**
+   * Imposta sostitutiva sugli incrementi da rinnovi contrattuali (L. 199/2025 art. 1 co. 7), solo
+   * negli anni di vigenza. La soglia riguarda il reddito di lavoro dipendente dell'anno prima.
+   */
+  incrementiContrattuali: cited(
+    z.object({
+      aliquota: aliquotaSchema,
+      sogliaRedditoAnnoPrecedente: moneyCentsSchema,
+      annoVigenza: z.number().int(),
+    }),
+  ).optional(),
   previdenzaComplementare: z.object({
     tettoDeducibilita: cited(moneyCentsSchema),
     /** Frazione del tetto deducibile in più dai lavoratori di prima occupazione (art. 8 co. 6). */

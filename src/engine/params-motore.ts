@@ -11,6 +11,7 @@
 import { parametriAnno } from '../../params/index.js';
 import type { ParamsAnno } from '../../params/schema.js';
 import { type Money, cents } from '../domain/money.js';
+import type { InputIncrementiContrattuali } from './incrementi-contrattuali.js';
 import {
   type ParametriMotore,
   type RisultatoLordoNetto,
@@ -68,6 +69,15 @@ export function toParametriMotore(p: ParamsAnno): ParametriMotore {
     tettoDeducibilitaPrevidenza: m(p.previdenzaComplementare.tettoDeducibilita.valore),
   };
 
+  // Il blocco si applica solo nell'anno di vigenza: un anno che ne copia il valore non lo eredita.
+  if (p.incrementiContrattuali && p.incrementiContrattuali.valore.annoVigenza === p.anno) {
+    const v = p.incrementiContrattuali.valore;
+    motore.incrementiContrattuali = {
+      aliquota: v.aliquota,
+      sogliaRedditoAnnoPrecedente: m(v.sogliaRedditoAnnoPrecedente),
+    };
+  }
+
   if (p.addizionali) {
     const addizionali: NonNullable<ParametriMotore['addizionali']> = {};
     if (p.addizionali.regionale) {
@@ -94,10 +104,11 @@ export function calcolaLordoNettoAnno(
   anno: number,
   ral: Money,
   versamenti?: VersamentiPrevidenza,
+  incrementi?: InputIncrementiContrattuali,
 ): RisultatoLordoNetto {
   const p = parametriAnno(anno);
   if (!p) {
     throw new Error(`Parametri non disponibili per l'anno ${anno}`);
   }
-  return calcolaLordoNetto(ral, toParametriMotore(p), versamenti);
+  return calcolaLordoNetto(ral, toParametriMotore(p), versamenti, incrementi);
 }
