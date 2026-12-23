@@ -77,3 +77,18 @@ Commit di riferimento: 1368f95 File toccati: importato il motore in `.claude/` (
 ## 2026-07-10 - Nascita del progetto (dalla storia git)
 
 Commit: 4207058 (scaffolding), 1368f95 (espansione README). File toccati: `README.md`, `CLAUDE.md`, `.gitignore`. Motivo: estrazione del progetto dalla sessione di ricerca in `my-cv` come repository a se' stante. Nessuna implementazione: solo scaffolding di documentazione.
+
+## 2026-12-23 - Fringe benefit nel motore
+
+Nuovo modulo `src/engine/fringe-benefit.ts`, che confronta la stessa somma data come fringe benefit e come retribuzione in denaro. I limiti dell'anno stanno nei parametri `fringeBenefit` per il 2025 e il 2026: 1.000 euro, e 2.000 con figli dichiarati, secondo la L. 207/2024, art. 1 co. 390-391. Il testo della norma è letto nel corpus locale.
+
+Oltre il limite concorre al reddito l'intero valore: è la regola del TUIR art. 51 co. 3, verificata sul testo del D.Lgs. 314/1997.
+
+Resta dichiarata un'assunzione: che il fringe entro il limite sia escluso anche dalla base contributiva. È da confermare con le istruzioni INPS.
+
+Dopo la revisione il limite si applica al totale dei fringe dell'anno, con l'input `altriFringeAnno`. Se il fringe nuovo fa superare il limite, il suo costo comprende anche i contributi e l'imposta sugli altri fringe che diventano tassabili, e il vantaggio può risultare negativo. Il caso misurato: 900 euro di altri fringe più 200 nuovi danno -409,62 euro rispetto al denaro, con aliquote di prova. Le controprove cadono: il confine del limite, il limite con figli, il totale dell'anno e il costo dei soli altri fringe. La seconda revisione ha segnalato che il costo usa un'aliquota marginale unica anche quando il totale tassabile passa uno scaglione. L'approssimazione è ora dichiarata nel modulo e nella scheda, ed è aperto il calcolo esatto con `calcolaLordoNettoAnno`, da applicare anche al premio di risultato. Nuova scheda `knowledge-base/metodologie/fringe-benefit.md`.
+
+**File:** `src/engine/fringe-benefit.ts`, `test/engine/fringe-benefit.test.ts`, `params/schema.ts`, `params/2025.ts`, `params/2026.ts`, `knowledge-base/metodologie/fringe-benefit.md`.
+
+**Template:** nessuna.
+

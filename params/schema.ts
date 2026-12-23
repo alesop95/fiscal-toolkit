@@ -126,6 +126,13 @@ export const paramsAnnoSchema = z.object({
     z.object({ aliquota: aliquotaSchema, limite: moneyCentsSchema }),
   ).optional(),
   /**
+   * Fringe benefit: limite entro cui beni, servizi e rimborsi di utenze, affitto e interessi del
+   * mutuo dell'abitazione principale non formano reddito (TUIR art. 51 co. 3, in deroga per legge).
+   */
+  fringeBenefit: cited(
+    z.object({ limite: moneyCentsSchema, limiteConFigli: moneyCentsSchema }),
+  ).optional(),
+  /**
    * Imposta sostitutiva sugli incrementi da rinnovi contrattuali (L. 199/2025 art. 1 co. 7), solo
    * negli anni di vigenza. La soglia riguarda il reddito di lavoro dipendente dell'anno prima.
    */
