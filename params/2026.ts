@@ -41,6 +41,14 @@ export const params2026: ParamsAnno = {
       },
     },
   },
+  fringeBenefit: {
+    valore: { limite: 100_000, limiteConFigli: 200_000 },
+    fonte: {
+      urn: 'urn:nir:stato:legge:2024-12-30;207',
+      articolo: 'art. 1 co. 390-391',
+      nota: 'Per il 2025, 2026 e 2027, in deroga al TUIR art. 51 co. 3: 1.000 EUR, 2.000 EUR per chi dichiara figli nelle condizioni dell art. 12 co. 2; comprende utenze domestiche, affitto e interessi del mutuo dell abitazione principale. Oltre il limite concorre al reddito l intero valore (art. 51 co. 3). Testo letto nel corpus locale il 2026-12-23',
+    },
+  },
   premioRisultato: {
     valore: { aliquota: 0.01, limite: 500_000 },
     fonte: {
