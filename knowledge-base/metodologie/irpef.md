@@ -18,6 +18,8 @@ Il testo base è il TUIR[^1], DPR 22 dicembre 1986, n. 917, art. 11 (urn:nir:sta
 
 La lezione operativa è che la fonte del valore vigente è la catena delle leggi modificatrici applicabili all'anno d'imposta, non il solo testo consolidato dell'articolo base.
 
+Dal periodo d'imposta 2027 il riferimento cambia testo. Il D.Lgs. 19 giugno 2026, n. 117, è il nuovo testo unico delle imposte sui redditi: abroga gli articoli da 1 a 191 del DPR 917/1986 (art. 376) e si applica dal 1° gennaio 2027 (art. 377). Gli articoli che il motore cita per l'imposta restano con lo stesso numero, cioè 10, 11, 12 e 13. Cambiano i numeri dei redditi da lavoro: il lavoro dipendente passa dall'art. 49 all'art. 51, la determinazione del reddito di lavoro dipendente, con fringe benefit, welfare ed esclusioni, dall'art. 51 all'art. 53, e i redditi assimilati dall'art. 52 all'art. 54. Per i parametri fino al 2026 restano le citazioni del DPR 917/1986; `params/2027.ts`, quando nascerà, citerà i numeri nuovi. Verificato il 2026-12-22 sul corpus di `E:\legal-consultant` (`codici-extra/Testi unici`), leggendo le intestazioni degli articoli che riportano la norma di provenienza.
+
 ## Implementazione
 
 Il calcolo è in `src/engine/irpef.ts` (`calcolaIrpefLorda`), funzione pura che riceve l'imponibile e gli scaglioni dai parametri dell'anno. I valori e le citazioni stanno in `params/2025.ts` e `params/2026.ts`, blocco `irpef.scaglioni`. I boundary 27.999 / 28.000 / 50.000 sono coperti dai test in `test/engine/irpef.test.ts`.

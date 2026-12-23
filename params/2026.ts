@@ -15,9 +15,10 @@
  * con la citazione della legge modificatrice, coerentemente con ADR-006 (la fonte di un valore
  * modificato e' la legge che lo modifica, non il solo testo consolidato dell'articolo base).
  *
- * Addizionali: l'addizionale comunale di Civitanova Marche per il 2026 non risulta ancora
- * pubblicata sulla fonte MEF; si eredita provvisoriamente l'aliquota 2025 (0,72%), da confermare
- * quando la delibera 2026 sara' disponibile.
+ * Addizionali: l'addizionale comunale di Civitanova Marche per il 2026 e' confermata dalla delibera
+ * C.C. n. 62 del 22-12-2025, pubblicata sul sito del Dipartimento delle Finanze il 05-10-2026:
+ * aliquota unica 0,72% ed esenzione fino a 8.173,99 EUR, come nel 2025 (verificato il 2026-12-22).
+ * La regionale resta quella del 2025.
  */
 
 import { params2025 } from './2025.js';
@@ -72,6 +73,20 @@ export const params2026: ParamsAnno = {
         articolo:
           'art. 1 co. 201 (riscrive l art. 8 co. 6 del D.Lgs. 252/2005), decorrenza 1 luglio 2026 per il co. 202',
         nota: 'Oltre il tetto, fino ai contributi deducibili nei primi cinque anni ma non versati, e per non piu della meta del tetto annuo: 2.650 EUR con il tetto di 5.300',
+      },
+    },
+  },
+  addizionali: {
+    ...params2025.addizionali,
+    comunale: {
+      valore: {
+        aliquota: 0.0072,
+        sogliaEsenzione: 817_399,
+      },
+      fonte: {
+        urn: 'https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/nuova_addcomirpef/',
+        articolo: 'Delibera C.C. Civitanova Marche n. 62 del 22-12-2025',
+        nota: 'Addizionale comunale IRPEF 2026: conferma dell aliquota 0,72% e dell esenzione fino a 8.173,99 EUR (fonte MEF, pubblicata il 05-10-2026)',
       },
     },
   },
