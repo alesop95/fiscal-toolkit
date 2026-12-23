@@ -2,6 +2,24 @@
 
 > Append-only, in ordine cronologico inverso (la voce piu' recente in alto). Ogni passo significativo di codice e ogni intervento manuale rilevante lascia una voce con data, file toccati, motivo e commit di riferimento.
 
+## 2026-12-22 - Addizionale comunale 2026 confermata dalla delibera
+
+Il parametro 2026 dell'addizionale comunale ereditava il valore 2025 con la nota «da confermare», perché al 2026-12-15 la fonte MEF non pubblicava la delibera. Riletta il 2026-12-22 la pagina del Dipartimento delle Finanze per il comune di residenza, anno 2026: delibera C.C. n. 62 del 22-12-2025, pubblicata il 05-10-2026, nota «conferma», aliquota unica 0,72% ed esenzione fino a 8.173,99 EUR, gli stessi valori del 2025. `params/2026.ts` ora dichiara il proprio blocco `addizionali` con la regionale ereditata e la comunale citata sulla delibera 2026; i valori non cambiano, quindi nessun risultato del motore cambia. Prove: `npm run check`, 133 su 133.
+
+File toccati: `params/2026.ts`.
+
+## 2026-12-22 - Base di conoscenza: capitale del fondo al 50% e testo unico dal 2027
+
+Due norme lette sul corpus locale entrano nelle pagine di metodo, senza toccare i parametri. In `previdenza-complementare.md` una sezione sulla prestazione: dal 1° luglio 2026 la quota in capitale è al massimo il 50% del montante (D.L. 62/2026 art. 16-ter, che modifica l'art. 11 comma 3 del D.Lgs. 252/2005 e sostituisce il 60% della L. 199/2025), con erogazione frazionata dal 31 ottobre 2026; tetto e deducibilità non cambiano. In `irpef.md` il passaggio al nuovo testo unico, D.Lgs. 117/2026, applicabile dal 1° gennaio 2027: gli articoli 10-13 tengono il numero, il lavoro dipendente passa da 49 a 51, la sua determinazione da 51 a 53, gli assimilati da 52 a 54. Per i parametri fino al 2026 restano le citazioni del DPR 917/1986, e `params/2027.ts` citerà i numeri nuovi.
+
+File toccati: `knowledge-base/metodologie/previdenza-complementare.md`, `knowledge-base/metodologie/irpef.md`.
+
+## 2026-12-22 - Fixture golden del conguaglio resa sintetica
+
+La fixture golden del conguaglio non portava importi sintetici; la sostituzione era una decisione del proprietario rimasta fuori dalla memoria. Il nuovo caso usa un imponibile inventato che esercita il secondo scaglione, la detrazione decrescente e il cuneo per intero, con gli attesi calcolati a mano e un riferimento "manuale" rifatto con il rapporto della detrazione arrotondato a quattro cifre, così la prova continua a misurare lo scarto fra arrotondamento finale e arrotondamento intermedio. Il motore restituisce al centesimo gli attesi; `npm run check` verde, 133 prove in 20 file. Una revisione del codice ha chiesto di togliere dal commento della fixture il legame fra il caso nuovo e quello di prima, che è stato tolto. La pulizia della storia git resta un lavoro a parte, pianificato dal proprietario.
+
+File toccati: `test/fixtures/golden-conguaglio-2025.ts`, `test/golden/conguaglio.test.ts`.
+
 ## 2026-12-22 - Imposta sostitutiva del 5% sugli incrementi da rinnovi contrattuali
 
 Nuovo motore puro `src/engine/incrementi-contrattuali.ts` (`calcolaIncrementiContrattuali`) per la L. 199/2025 art. 1 co. 7: incrementi retributivi del 2026 da rinnovi sottoscritti dal 1° gennaio 2024 al 31 dicembre 2026, imposta sostitutiva del 5% di IRPEF e addizionali, salva rinuncia scritta, solo con reddito di lavoro dipendente 2025 non superiore a 33.000 euro. Parametri citati `incrementiContrattuali` in `params/schema.ts` (opzionale) e `params/2026.ts`; il 2025 non li ha. Collegato in modo opzionale a `calcolaLordoNetto` e `calcolaLordoNettoAnno` con un quarto argomento, tramite `src/engine/params-motore.ts`: gli incrementi agevolati escono da imponibile IRPEF e addizionali, la sostitutiva si sottrae dal netto, e senza input il risultato è identico e il campo non compare. Esportata da `src/index.ts`. Ipotesi dichiarate: soglia inclusiva, requisiti di rinnovo e settore a carico del chiamante. Una revisione del codice ha portato quattro correzioni: l'aliquota si applica agli incrementi al netto della loro quota INPS proporzionale (analogia con i premi di risultato) e solo quel netto esce dalla base IRPEF ordinaria; la base ordinaria non scende sotto zero (prova sul caso incremento fra RAL meno INPS e RAL); il blocco dei parametri si applica solo se `annoVigenza` coincide con l'anno calcolato; il commento sul cuneo dichiara la questione aperta se il reddito sotto sostitutiva concorra alle soglie del cuneo e dell'art. 13, oggi escluso (comportamento invariato), annotata anche nella knowledge base. Sezione aggiunta in `knowledge-base/metodologie/previdenza-complementare.md`. Prove in `test/engine/incrementi-contrattuali.test.ts` con importi sintetici. `npm run check` verde, 133 prove in 20 file.

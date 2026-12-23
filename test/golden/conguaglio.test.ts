@@ -10,8 +10,8 @@ import { goldenConguaglio2025 as g } from '../fixtures/golden-conguaglio-2025.js
 const p = toParametriMotore(params2025);
 const imponibile = cents(g.imponibileIrpef);
 
-describe('golden: conguaglio IRPEF 2025 (caso reale anonimizzato)', () => {
-  it('IRPEF lorda coincide col calcolo reale', () => {
+describe('golden: conguaglio IRPEF 2025 (caso sintetico)', () => {
+  it('IRPEF lorda coincide col calcolo a mano', () => {
     expect(calcolaIrpefLorda(imponibile, p.scaglioniIrpef).lorda).toBe(g.atteso.irpefLorda);
   });
 
