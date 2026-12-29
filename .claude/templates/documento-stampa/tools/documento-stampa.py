@@ -44,6 +44,7 @@ LOGO = "documento-logo.svg"
 STILE = """
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
+img { max-width: 100%; height: auto; }
 html, body { margin: 0; background: #fff; color: var(--ds-ink, #111); font-family: var(--ds-font-sans, system-ui, sans-serif); font-size: 10pt; line-height: 1.36; }
 .filetto { position: fixed; top: 0; left: 0; right: 0; height: 20px; background: var(--ds-rule, var(--ds-accent, #444)); }
 .testa { position: fixed; top: 13mm; left: 16mm; right: 16mm; display: flex; justify-content: space-between; align-items: center; }
@@ -151,7 +152,7 @@ def html(sorgente: Path, tema: Path | None) -> str:
 def browser() -> str | None:
     radice = Path.home() / "AppData" / "Local" / "ms-playwright"
     # chrome-headless-shell non tenta l'accesso a Windows con password vuota che msedge e chrome
-    # fanno su un profilo nuovo: sei lanci di fila bloccano l'account (misurato il 2026-12-02).
+    # fanno su un profilo nuovo: pochi lanci di fila bloccano l'account (misurato il 2026-12-02).
     candidati = sorted(radice.glob("chromium_headless_shell-*/chrome-headless-shell-win64/chrome-headless-shell.exe"))
     candidati += [Path(p) for p in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
                                      r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
@@ -223,6 +224,9 @@ def autotest() -> int:
         con_tema = html(md, tema)
         prova("il foglio del tema precede il ponte", con_tema.index("styles.css") < con_tema.index(PONTE))
         prova("il logo del tema entra nella testata", "data:image/svg+xml;base64" in con_tema)
+    # L-131 di un progetto istanziato (2026-12-23): un'immagine piu' larga della colonna allargava la
+    # pagina. La prova guarda la regola nel foglio e nel documento prodotto, non la resa del browser.
+    prova("un'immagine non supera la colonna", "img { max-width: 100%; height: auto; }" in STILE and "max-width: 100%" in neutro)
     prova("la scelta del tema viene dal modulo comune", tema_dichiarato("x")[1] == "--tema")
     print(f"documento-stampa: {prove - fallite}/{prove} prove superate")
     return 1 if fallite else 0

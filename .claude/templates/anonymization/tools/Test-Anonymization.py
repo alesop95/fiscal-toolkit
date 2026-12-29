@@ -173,7 +173,11 @@ PIVA =re.compile(r"\b(?:P\.?\s?IVA|partita iva|cod\.?\s?fisc|codice fiscale)\b[^
 # indirizzi di RFC 5737, e la sua assenza era un'asimmetria: senza di essa ogni documento
 # che usa un indirizzo di esempio produce un riscontro bloccante, e chi scrive documentazione
 # impara a ignorare l'esito del controllo.
-DOMINI_DOC = ("example.com", "example.org", "example.net", "example.edu", ".example")
+# Domini riservati da RFC 2606 e RFC 6761, che non appartengono a nessuno: .invalid, .test e
+# .localhost si aggiungono dal 2026-12-23, perché le prove del template scrivono le identità
+# finte su example.invalid e il controllo le segnalava come caselle personali.
+DOMINI_DOC = ("example.com", "example.org", "example.net", "example.edu", ".example",
+              ".invalid", ".test", ".localhost")
 
 # Segnaposto legittimi per la posta: persona-a@, referente-esempio-1@, e simili.
 # Le annotazioni OData, cioe' un nome di proprieta' seguito da @odata. e da un termine come nextLink
@@ -241,9 +245,15 @@ def carica_pattern(percorso=PATTERNS_FILE):
 
 
 def _git(*argomenti):
-    out = subprocess.run(["git"] + list(argomenti), capture_output=True, text=True,
-                         encoding="utf-8", errors="replace").stdout
-    return [f for f in out.split("\n") if f.strip()]
+    # Un git che rifiuta la cartella risponde con un elenco vuoto: senza guardare l'uscita il
+    # controllo dichiarava pulito un repository di cui non aveva letto nemmeno un file.
+    # Senza quotepath=false i nomi accentati arrivano fra virgolette e il file non si apre.
+    r = subprocess.run(["git", "-c", "core.quotepath=false"] + list(argomenti), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    if r.returncode:
+        sys.stderr.write("CONTROLLO NON ESEGUITO: git non elenca i file.\n%s\n" % r.stderr.strip())
+        raise SystemExit(2)
+    return [f for f in r.stdout.split("\n") if f.strip()]
 
 
 # Gli strumenti del template, che l'allineamento copia sotto .claude/templates/, portano nei
@@ -361,7 +371,7 @@ def analizza(pat, files):
     nomi_ctx = pat.get("nomi_ammessi_in_contesto", [])
     segreti = pat.get("segreti_letterali", [])
     servizi_cloud = pat.get("servizi_cloud_personali", [])
-    percorso_personale = re.compile(r"(?:[A-Za-z]:[\\/]Users[\\/][^\\/\s`<>]+|/(?:home|Users)/[^/\s`<>]+)")
+    percorso_personale = PERCORSO_PERSONALE
 
     for f, origine in files:
         if os.path.splitext(f)[1].lower() in SKIP_EXT:
@@ -372,8 +382,11 @@ def analizza(pat, files):
                 continue
             with io.open(f, encoding="utf-8", errors="replace") as fh:
                 contenuto = fh.read()
-        except (IOError, OSError):
-            continue
+        except FileNotFoundError:
+            continue    # tracciato ma cancellato dall'albero: non c'e' niente da pubblicare
+        except OSError as e:
+            sys.stderr.write("CONTROLLO NON ESEGUITO: %s non leggibile (%s).\n" % (f, e.strerror))
+            raise SystemExit(2)
 
         for ln, riga in enumerate(contenuto.split("\n"), 1):
             for match in percorso_personale.finditer(riga):
@@ -435,6 +448,20 @@ def analizza(pat, files):
                 aggiungi("NOME PROPRIO", f, ln, riga, n, origine)
 
     return trovati, saltati
+
+
+# La forma di una cartella personale: un disco Windows seguito da Users e un nome, oppure /home o
+# /Users all'inizio di un percorso assoluto, cioè non dopo una lettera, un punto o un'altra
+# cartella, con almeno un segmento dopo il nome. Dal 2026-12-23 (L-157 di un progetto istanziato):
+# prima bastava /home/<qualcosa> ovunque, e in un'applicazione web con la rotta /home i circa 250
+# riscontri della categoria erano quasi tutti la rotta, le immagini servite sotto /home/ e le prove
+# che le citano. Una categoria che è quasi tutta rumore insegna a non guardarla.
+# /c/Users/<nome> di Git Bash e /mnt/c/Users/<nome> di WSL: L-030 di un progetto istanziato, 2026-12-27.
+PERCORSO_PERSONALE = re.compile(
+    r"(?:[A-Za-z]:[\\/]Users[\\/][^\\/\s`<>]+"
+    r"|(?<![\w.~-])(?:/mnt)?/[A-Za-z]/Users/[^/\s`<>\"']+"
+    r"|(?:file://|vscode-remote://[^/\s]+|(?<=\s)-v)/(?:home|Users)/[^/\s`<>\"']+/"
+    r"|(?<![\w.~/-])/(?:home|Users)/[^/\s`<>\"']+/[^/\s`<>\"']+)")
 
 
 def autotest():
@@ -529,6 +556,13 @@ def autotest():
             print("analizza, versione Chrome: atteso il solo IP endpoint, ottenuti %d" % len(voci))
         # Un'annotazione OData non e' un indirizzo; un indirizzo vero sulla stessa riga, e uno su un
         # dominio che comincia per odata ma non e' un termine OData, restano riscontri.
+        riservato = "prova" + "@example" + ".invalid"
+        with io.open(f, "w", encoding="utf-8") as fh:
+            fh.write("identita' finta %s\n" % riservato)
+        trovati, _ = analizza(pat, [(f, "tracciato")])
+        if trovati.get("EMAIL PERSONALE"):
+            errori += 1
+            print("analizza, dominio riservato: un indirizzo su .invalid non e' personale")
         annotazione = "Members" + "@odata" + ".nextLink"
         vero = "prova" + "@dominio" + ".it"
         dominio_odata = "info" + "@odata" + ".org"
@@ -539,7 +573,28 @@ def autotest():
         if voci != sorted([vero, dominio_odata]):
             errori += 1
             print("analizza, annotazione OData: attesi i soli due indirizzi veri, ottenuti %s" % voci)
-    totale = len(casi_iban) + len(casi_carta) + 4
+    # L-157: la forma della cartella personale. I percorsi si compongono a pezzi, perché scritti
+    # interi questo file li troverebbe in sé stesso.
+    casa, utenti = "/" + "home", "/" + "Users"
+    casi_percorso = [
+        (casa + "/utente/progetto", True, "cartella di Linux con un segmento dopo il nome"),
+        ("C:" + "\\Users\\utente\\x", True, "cartella di Windows"),
+        ("cd /c" + utenti + "/utente", True, "cartella di Windows in Git Bash"),
+        ("file://" + casa + "/utente/a.txt", True, "cartella di Linux in un collegamento locale"),
+        ("docker run -v" + casa + "/utente/x:/x", True, "cartella di Linux montata in un contenitore"),
+        ("/mnt/c" + utenti + "/utente/x", True, "cartella di Windows in WSL"),
+        ("vedi " + utenti + "/utente/Documents/a.txt", True, "cartella di macOS in una frase"),
+        ("app.get('" + casa + "')", False, "rotta /home senza nome"),
+        ('src="' + casa + '/hero.jpg"', False, "immagine servita sotto /home"),
+        ("http://example.invalid" + casa + "/a/b", False, "rotta dentro un indirizzo"),
+        ("app" + casa + "/views/x", False, "cartella home relativa"),
+    ]
+    for testo, atteso, nome in casi_percorso:
+        ottenuto = bool(PERCORSO_PERSONALE.search(testo))
+        if ottenuto != atteso:
+            errori += 1
+            print("percorso personale, %s: atteso %s, ottenuto %s" % (nome, atteso, ottenuto))
+    totale = len(casi_iban) + len(casi_carta) + len(casi_percorso) + 5
     # esclusione per decisione: toglie solo la categoria dichiarata, sotto il solo prefisso.
     # I valori di prova si compongono a tempo di esecuzione e non stanno scritti per intero in
     # questo file, che è tracciato: scritti per intero, lo strumento trova sé stesso in ogni
@@ -563,11 +618,22 @@ def autotest():
 
 
 def main():
+    # Dal 2026-12-23 (L-153 di un progetto istanziato): con l'uscita rediretta Python su Windows
+    # scrive in cp1252, e alla prima emoji del repository il censimento si fermava a metà; con una
+    # pipe davanti il codice d'uscita era quello della pipe, e il censimento troncato sembrava finito.
+    for flusso in (sys.stdout, sys.stderr):
+        try:
+            flusso.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     if "--autotest" in sys.argv[1:]:
         return autotest()
     ap = argparse.ArgumentParser(description="Guard-rail di anonimizzazione sui file del repository.")
     ap.add_argument("--quiet", action="store_true", help="stampa solo il riepilogo")
     ap.add_argument("--max", type=int, default=40, help="righe stampate per categoria")
+    ap.add_argument("--solo-percorsi", action="store_true",
+                    help="stampa file, riga e categoria senza il valore né la riga: in sessione, per "
+                         "contare o classificare senza portare a video ciò che si sta togliendo (L-155)")
     ap.add_argument("--tutti", action="store_true",
                     help="include anche i file ignorati (_notes/, output/): riscontri non bloccanti")
     ap.add_argument("--radice", default=None,
@@ -589,6 +655,9 @@ def main():
 
     pat = carica_pattern(args.patterns)
     files = file_perimetro(args.tutti)
+    if not files:
+        sys.stderr.write("CONTROLLO NON ESEGUITO: nessun file nel perimetro.\n")
+        return 2
     trovati, saltati = analizza(pat, files)
     trovati = escludi_per_decisione(pat, trovati)
     conteggio = collections.Counter(origine for _, origine in files)
@@ -624,6 +693,9 @@ def main():
         print("=" * 78)
         for path, ln, hit, testo, origine in pubbliche[:args.max]:
             marca = "" if origine == "tracciato" else "  <-- NON TRACCIATO, sta per essere pubblicato"
+            if args.solo_percorsi:
+                print("  %s:%s%s" % (path, ln, marca))
+                continue
             print("  %s:%s  [%s]%s" % (path, ln, hit, marca))
             print("      %s" % testo)
         if len(pubbliche) > args.max:
