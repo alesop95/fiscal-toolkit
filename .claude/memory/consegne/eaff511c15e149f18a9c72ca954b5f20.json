@@ -7,7 +7,7 @@
   "sintesi": "Decisione del proprietario del 2026-12-22, regola .claude/rules/revisione-del-codice.md: il codice si revisiona prima di ogni chiudi, e quello entrato nel progetto prima della regola si revisiona a ritroso. Il progetto dichiara i plugin superpowers, code-simplifier, ponytail e andrej-karpathy-skills, per Claude in .claude/settings.json e per Codex in .codex/config.toml. La revisione retroattiva si fa un'area per giro (una cartella o un modulo), mai l'intero repository in una volta: in Claude Code /code-review sull'area e l'agente di code-simplifier sulle parti complesse, in Codex /review; i rilievi confermati si correggono con prove, gli altri diventano pendenze; ogni lotto ha la sua voce di work-log e la sua revisione registrata con revisione-registro.py.",
   "origine": {
     "branch": "main",
-    "commit": "773adc9424e0ad45439ceb7e2f88d0c099048201"
+    "commit": "7f080e6d2610b5d309e38b01ef1caf26a8328f82"
   },
   "file": [
     {

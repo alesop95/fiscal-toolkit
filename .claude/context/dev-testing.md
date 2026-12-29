@@ -1,12 +1,12 @@
 ---
-generated-from-commit: 45b414c
+generated-from-commit: 5775c35
 generated-from-branch: main
 generated-date: 2026-07-27
 covers-paths:
   - vitest.config.ts
   - test/**
   - test/fixtures/**
-last-verified-commit: 45b414c
+last-verified-commit: 5775c35
 ---
 
 # Test di sviluppo
