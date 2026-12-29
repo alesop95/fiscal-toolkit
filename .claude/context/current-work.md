@@ -19,7 +19,7 @@ stato: fase 1 chiusa, consolidamento da committare
 
 ## Fase 1 - motore di calcolo più parametri normativi: chiusa
 
-La Definition of Done è soddisfatta. Gli scenari golden passano, incluso il caso reale di conguaglio anonimizzato; i boundary degli scaglioni sono corretti; `verify-params` riconcilia 23/35/43 con soglie 28k/50k contro la legge modificatrice.
+La Definition of Done è soddisfatta. Gli scenari golden passano, incluso il caso sintetico di conguaglio; i boundary degli scaglioni sono corretti; `verify-params` riconcilia 23/35/43 con soglie 28k/50k contro la legge modificatrice.
 
 ```
 src/domain/money.ts         tipo Money e arrotondamento fiscale
@@ -34,7 +34,7 @@ params/schema.ts + 2025/2026 + index   parametri citati e validati
 src/normative/legge-it.ts   lettura sola lettura di legge.sqlite con node:sqlite (ADR-007)
 scripts/verify-params.ts    riconciliazione parametri vs legge
 knowledge-base/             metodologie citate e formati documento
-test/fixtures/, test/golden/, test/guard/   fixture reale anonimizzata e guardia dati sensibili
+test/fixtures/, test/golden/, test/guard/   fixture sintetica e guardia dati sensibili
 ```
 
 Unico residuo dichiarato: `params/2024.ts`. L'anno non è modellato perché il cuneo 2024 è un esonero contributivo sulla quota IVS, di struttura diversa dalla coppia somma/detrazione introdotta dalla L. 207/2024, e va modellato a parte invece di essere forzato nello schema attuale.

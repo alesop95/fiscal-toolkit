@@ -41,7 +41,7 @@ Regole modulari sotto `.claude/rules/` e skill richiamabili sotto `.claude/skill
 
 ## Origine e materiale di riferimento
 
-Nato il 2026-07-10 da una sessione di ricerca svolta in un repository separato del CV personale, dove restano tracciati i dettagli sensibili (cataloghi di file locali con materiale fiscale personale) in una nota locale non versionata e non pubblica. Quella nota elenca il materiale di partenza già disponibile in locale, incluso un calcolo IRPEF reale con conguaglio di fine anno usabile come caso di test, da trascrivere come fixture numerica anonimizzata. I percorsi concreti di quel materiale, essendo personali, vivono in `CLAUDE.local.md` (ignorato da git), non qui.
+Nato il 2026-07-10 da una sessione di ricerca svolta in un repository separato del CV personale, dove restano tracciati i dettagli sensibili (cataloghi di file locali con materiale fiscale personale) in una nota locale non versionata e non pubblica. Quella nota elenca il materiale di partenza già disponibile in locale, incluso un calcolo IRPEF reale con conguaglio di fine anno, che serve solo al confronto in locale: nelle prove versionate entrano importi sintetici. I percorsi concreti di quel materiale, essendo personali, vivono in `CLAUDE.local.md` (ignorato da git), non qui.
 
 ## Progetti collegati
 

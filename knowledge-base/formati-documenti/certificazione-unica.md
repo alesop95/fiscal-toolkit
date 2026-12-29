@@ -22,4 +22,4 @@ Il modello CU è uniforme ma la numerazione dei punti (i codici di campo) può c
 
 ## Stato
 
-Scheda di riferimento. La tabella dei codici di campo per anno è da compilare a partire dal modello ufficiale dell'Agenzia delle Entrate e da una CU reale anonimizzata. Il caso reale di conguaglio disponibile in locale sarà trascritto come fixture numerica anonimizzata in `test/fixtures/`, senza codice fiscale né datore.
+Scheda di riferimento. La tabella dei codici di campo per anno è da compilare a partire dal modello ufficiale dell'Agenzia delle Entrate e da una CU reale anonimizzata. Il caso di conguaglio in `test/fixtures/` usa importi inventati: quelli dei documenti reali non si trascrivono.

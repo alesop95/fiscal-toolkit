@@ -24,7 +24,7 @@ test/domain/     aritmetica monetaria e arrotondamento fiscale
 test/params/     validazione dello schema Zod dei parametri
 test/engine/     un file per motore, piu' l'orchestratore e la sua variante per anno
 test/report/     prospetto, composizione della RAL, curva, resa delle citazioni
-test/golden/     caso reale di conguaglio anonimizzato
+test/golden/     caso sintetico di conguaglio
 test/guard/      guardia sui dati sensibili
 test/ui/         handler HTTP, invocato senza aprire porte
 ```
@@ -39,7 +39,7 @@ Dove il comportamento atteso non era noto a priori, come sugli scalini della cur
 
 ## Rotte e dati mockati
 
-Nessun servizio esterno a runtime, quindi niente mock di rete. L'handler HTTP della UI è esportato puro e si testa con un finto `ServerResponse`, senza aprire una porta. Il caso di test reale (calcolo IRPEF con conguaglio) è esterno e privato; il suo percorso concreto vive in `CLAUDE.local.md` (ignorato da git) ed è già trascritto come fixture numerica anonimizzata in `test/fixtures/golden-conguaglio-2025.ts`, senza nome, codice fiscale né datore.
+Nessun servizio esterno a runtime, quindi niente mock di rete. L'handler HTTP della UI è esportato puro e si testa con un finto `ServerResponse`, senza aprire una porta. Il caso di conguaglio in `test/fixtures/golden-conguaglio-2025.ts` è sintetico: imponibile inventato e attesi calcolati a mano. I documenti fiscali reali restano privati e i loro importi non si trascrivono nelle prove.
 
 ## Hook e controlli di qualità
 

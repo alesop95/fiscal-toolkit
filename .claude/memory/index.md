@@ -21,7 +21,7 @@ Data snapshot:         2026-07-27
 | current-work.md | 1ad1282 | aggiornata (Fase 1 chiusa, consolidamento fatto) |
 | roadmap.md | 1ad1282 | aggiornata (Fase 1 chiusa, UI non più ipotetica) |
 
-Nota: la Fase 1 è chiusa e superata. Sono committati fino a 1ad1282 i motori (IRPEF, detrazioni, cuneo, INPS, addizionali), i parametri 2025 e 2026 citati, l'addizionale regionale Marche e comunale Civitanova, il fixture golden reale anonimizzato, il test guardia sui dati sensibili, la CLI, il modello `Prospetto` e la prima UI locale. Il lavoro non ancora committato è il consolidamento del 2026-07-27: composizione della RAL e mensilità nel modello, resa leggibile delle citazioni, curva del prelievo, scarico e stampa nella UI, validazione degli ingressi del server. Dopo il commit riallineare i `last-verified-commit` con `sync-context`.
+Nota: la Fase 1 è chiusa e superata. Sono committati fino a 1ad1282 i motori (IRPEF, detrazioni, cuneo, INPS, addizionali), i parametri 2025 e 2026 citati, l'addizionale regionale Marche e comunale Civitanova, il fixture golden sintetico, il test guardia sui dati sensibili, la CLI, il modello `Prospetto` e la prima UI locale. Il lavoro non ancora committato è il consolidamento del 2026-07-27: composizione della RAL e mensilità nel modello, resa leggibile delle citazioni, curva del prelievo, scarico e stampa nella UI, validazione degli ingressi del server. Dopo il commit riallineare i `last-verified-commit` con `sync-context`.
 
 ## Punto di ripresa
 
