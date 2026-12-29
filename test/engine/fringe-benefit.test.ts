@@ -28,7 +28,12 @@ describe('confrontoFringeBenefit (TUIR art. 51 co. 3, L. 207/2024 co. 390-391)',
   });
 
   it('il limite vale sul totale dell anno: superarlo rende tassabili anche gli altri fringe', () => {
-    const r = confrontoFringeBenefit({ ...base, importo: euros(200), altriFringeAnno: euros(900), conFigli: false });
+    const r = confrontoFringeBenefit({
+      ...base,
+      importo: euros(200),
+      altriFringeAnno: euros(900),
+      conFigli: false,
+    });
     expect(r.esente).toBe(false);
     // costo sui 1.100 complessivi: INPS 101,09, imposta 399,56; prima i 900 erano esenti
     expect(r.fringe.netto).toBe(euros(-300.65));
@@ -37,7 +42,12 @@ describe('confrontoFringeBenefit (TUIR art. 51 co. 3, L. 207/2024 co. 390-391)',
   });
 
   it('se gli altri fringe superavano gia il limite il nuovo costa solo il suo', () => {
-    const r = confrontoFringeBenefit({ ...base, importo: euros(200), altriFringeAnno: euros(1500), conFigli: false });
+    const r = confrontoFringeBenefit({
+      ...base,
+      importo: euros(200),
+      altriFringeAnno: euros(1500),
+      conFigli: false,
+    });
     expect(r.fringe.netto).toBe(r.denaro.netto);
   });
 

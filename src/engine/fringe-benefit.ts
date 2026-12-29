@@ -65,7 +65,16 @@ export function confrontoFringeBenefit(i: InputFringe): ConfrontoFringe {
   const totale = add(altri, i.importo);
   const esente = compare(totale, limiteApplicato) <= 0;
   const denaro = inDenaro(i.importo, i);
-  const costo = subtract(costoFringe(totale, limiteApplicato, i), costoFringe(altri, limiteApplicato, i));
+  const costo = subtract(
+    costoFringe(totale, limiteApplicato, i),
+    costoFringe(altri, limiteApplicato, i),
+  );
   const fringe = { netto: subtract(i.importo, costo) };
-  return { limiteApplicato, esente, fringe, denaro, vantaggioFringe: subtract(fringe.netto, denaro.netto) };
+  return {
+    limiteApplicato,
+    esente,
+    fringe,
+    denaro,
+    vantaggioFringe: subtract(fringe.netto, denaro.netto),
+  };
 }
