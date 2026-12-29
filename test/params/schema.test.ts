@@ -20,6 +20,8 @@ describe('params schema', () => {
     );
     expect(p2026.irpef.scaglioni.valore.map((s) => s.aliquota)).toEqual([0.23, 0.33, 0.43]);
     expect(p2026.irpef.scaglioni.fonte.urn).toContain('2025-12-30;199');
+    // Prima fascia pensionabile: circolare INPS n. 6/2026
+    expect(p2026.inps.valore.primaFasciaAnnua).toBe(5_622_400);
     // Eccezione: il tetto di deducibilita' della previdenza sale a 5.300 EUR dal 2026
     // (L. 199/2025 art. 1 co. 201 lett. a) n. 1, che novella il D.Lgs. 252/2005 art. 8 co. 4)
     expect(p2026.previdenzaComplementare.tettoDeducibilita.valore).toBe(530_000);

@@ -15,6 +15,7 @@ export { calcolaIrpefLorda, aliquotaMarginale } from './engine/irpef.js';
 export { calcolaDetrazioneLavoroDipendente } from './engine/detrazioni.js';
 export { calcolaCuneo } from './engine/cuneo.js';
 export { calcolaInpsDipendente } from './engine/inps.js';
+export { calcolaCostoAzienda } from './engine/costo-azienda.js';
 export { calcolaIncrementiContrattuali } from './engine/incrementi-contrattuali.js';
 export { calcolaLordoNetto } from './engine/lordo-netto.js';
 export type { RisultatoLordoNetto, ParametriMotore } from './engine/lordo-netto.js';

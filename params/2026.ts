@@ -41,6 +41,14 @@ export const params2026: ParamsAnno = {
       },
     },
   },
+  inps: {
+    valore: { ...params2025.inps.valore, primaFasciaAnnua: 5_622_400 },
+    fonte: {
+      urn: 'urn:nir:stato:legge:1992-11-14;438',
+      articolo: 'art. 3-ter DL 384/1992 (aliquota aggiuntiva 1%)',
+      nota: 'Prima fascia 2026 di 56.224 EUR: circolare INPS n. 6 del 30-01-2026, par. 5, letta il 2026-12-29. Aliquota base 9,19% senza le quote FIS e CIGS del lavoratore, che dipendono da settore e dimensione dell azienda (knowledge-base/metodologie/contributi-inps.md)',
+    },
+  },
   fringeBenefit: {
     valore: { limite: 100_000, limiteConFigli: 200_000 },
     fonte: {
