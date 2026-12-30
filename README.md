@@ -1,25 +1,30 @@
 # fiscal-toolkit
 
-fiscal-toolkit è uno strumento personale, non commerciale, pensato per gestire e capire la fiscalità di un lavoratore dipendente in Italia. L'obiettivo è ingestionare i documenti fiscali reali (Certificazione Unica, cedolini, estratti di previdenza complementare), ricavarne una fotografia fiscale precisa e riconciliata con un motore di calcolo deterministico, ragionare a partire dalla RAL, e in prospettiva stimare come conviene versare al fondo pensione per ottimizzare il rendimento di lungo periodo. Copre anche lo scopo originale: stimare il netto a partire da una RAL, confrontare il lavoro dipendente con la partita IVA (regime forfettario o ordinario), e capire il peso del cuneo fiscale e delle detrazioni IRPEF. È nato il 10 luglio 2026 da una sessione di ricerca condotta nel repository del CV (`my-cv`), ed è stato spostato qui come progetto a se stante, seguendo lo stesso pattern già adottato per altri repository personali collegati (`legal-consultant`, `skills`, `projects`). Non è e non vuole essere consulenza fiscale: qualunque calcolo prodotto andrà sempre verificato con un commercialista prima di essere usato per una decisione reale.
+Strumento personale, non commerciale, per capire la fiscalità di un lavoratore dipendente in Italia. Parte dalla retribuzione annua lorda e arriva al netto, mostrando per ogni voce il parametro usato e la norma da cui viene. Non è consulenza fiscale: un risultato va verificato con un professionista prima di usarlo per una decisione reale.
 
-## Stato attuale
+## Che cosa fa oggi
 
-Il progetto è allineato allo standard portabile di contesto e version control (`E:\template-claude-developing`) e la direzione è registrata nelle schede di `.claude/context/`. Non c'è ancora codice applicativo: nessuno script di calcolo né formula codificata. La prossima tappa è la Fase 0 (scaffolding Node/TypeScript).
+Il motore copre gli anni d'imposta 2025 e 2026: scaglioni IRPEF, detrazione da lavoro dipendente, cuneo fiscale, contributi INPS, addizionali regionale e comunale (Marche e Civitanova Marche). Calcola anche la previdenza complementare con il tetto annuo di deducibilità, i fringe benefit, il premio di risultato, gli incrementi contrattuali e il costo annuo per il datore di lavoro. Si usa da riga di comando o da una pagina locale, che ascolta solo sulla macchina e non esce in rete.
 
-## Direzione e architettura
+Non ci sono ancora il 2024, la lettura dei documenti fiscali reali (Certificazione Unica, cedolini) e il confronto con la partita IVA.
 
-Lo stack è Node.js con TypeScript, come libreria CLI-first (logica pura in `src/`, CLI sottile, porta aperta a una UI futura). Lo sviluppo procede a fasi: Fase 0 scaffolding; Fase 1 motore di calcolo deterministico più parametri normativi per anno; Fase 2 (MVP) ingestione dei documenti e fotografia fiscale; Fase 3 modulo di ottimizzazione previdenziale. Il dettaglio vive in `.claude/context/roadmap.md` e `.claude/memory/decisions.md`.
+## Uso
 
-I parametri normativi (scaglioni IRPEF, contributi INPS, detrazioni, tetto di deducibilità della previdenza complementare, cuneo) stanno in file versionati per anno d'imposta, ciascuno con la propria citazione di legge, e vengono aggiornati a mano a ogni Legge di Bilancio. Le metodologie delle fonti esterne vengono ricodificate in una knowledge base offline e citate, non copiate.
+Serve Node.js 22 o successivo.
 
-## Punto di partenza individuato
+```
+npm ci
+npm run dev -- netto 30000 --anno 2026
+npm run dev -- confronta 30000
+npm run ui
+```
 
-Per il lato lavoro dipendente, la ricerca ha individuato in stipendio.top (licenza GPL-3.0) il riferimento open source più aggiornato trovato finora, con le formule IRPEF e INPS 2025-2026 già documentate nel suo codice. Per il lato partita IVA (regime forfettario e regime ordinario) non esiste invece un equivalente open source ritenuto affidabile: le formule andranno derivate a mano e verificate contro calcolatori proprietari (calcolopiva.it, fiscozen.it, tasseforfettario.it), usati solo come riscontro esterno e mai come fonte da cui copiare codice. Va inoltre tenuto presente che non esiste un'API pubblica pronta all'uso per aliquote, scaglioni IRPEF o contributi INPS correnti: i parametri normativi andranno aggiornati a mano a ogni Legge di Bilancio.
+Il primo comando di calcolo stampa il netto spiegato voce per voce, il secondo confronta gli anni disponibili, il terzo apre la pagina locale su `http://127.0.0.1:4173`. Le prove si lanciano con `npm test`, i controlli completi con `npm run check`.
 
-## Relazione con altri progetti
+## Come è fatto
 
-`legal-consultant` indicizza l'intera legislazione italiana (corpus italia-corpus, ricerca full-text BM25/FTS5) ed è la fonte di verifica del testo normativo (per esempio scaglioni IRPEF del TUIR e Legge di Bilancio annuale), invece di duplicare qui la ricerca legislativa. Non essendo questo progetto in Python, l'integrazione non importa il pacchetto: uno script di manutenzione verifica i parametri leggendo l'indice `legge.sqlite` in sola lettura, in alternativa via i tool MCP del server. Il CV in `my-cv` linka questo repository come risorsa esterna, senza duplicarne il contenuto.
+La logica di calcolo sta in `src/engine/`, in TypeScript e senza effetti collaterali; `src/report/` costruisce la spiegazione che riga di comando e pagina mostrano allo stesso modo. I parametri normativi stanno in `params/`, un file per anno, ciascuno con la propria citazione, e si aggiornano a mano a ogni Legge di Bilancio. Le metodologie, con le fonti, sono in `knowledge-base/`.
 
-## Avvertenza
+Il testo delle norme si verifica con [legal-consultant](https://github.com/alesop95/legal-consultant), che indicizza la legislazione italiana: `npm run verify-params` confronta i parametri con quell'indice, in sola lettura. Dove l'indice non contiene ancora una norma recente, la fonte usata è scritta accanto al parametro.
 
-Questo strumento, quando sarà implementato, produrrà stime a scopo personale e informativo. Non sostituisce in alcun modo la consulenza di un commercialista o di un consulente del lavoro, e non va usato come base esclusiva per decisioni fiscali o contrattuali.
+`moduli/paypal/` è un modulo opzionale e indipendente, in Python, che scarica le transazioni PayPal e ne estrae i dati contabili.
